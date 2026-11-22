@@ -163,6 +163,15 @@ ESPHome **2026.11.0**; that still pins sendspin-cpp 0.9.3, and the build's
 The gap the night before (22:35 to the morning) was the owner switching
 it off: a power cut shows in MA as *No PONG received after 15 s*, the
 same as a hang, so check with the owner before counting one as a fault.
+**Audio Kit v2.2 power path** (from its schematic, 2026-11-22; PDF in
+GitHub `RaceNJason/ESP32_A1S_Audio_Kit_Media_Player`; parts are only
+designators, identified by pinout): TP4056 charger (U1), no cell
+protection on the board; load sharing: VBUS through diode D1 or the cell
+through P-FET Q1 onto VCC5V; 3.3 V from a SOT-23-5 buck (U2, 0.6 V ref,
+looks like SY8089); 2× NS4150 on VDD5V (= VCC5V), no boost. On USB the
+amps and the buck share VBUS minus D1, so a weak adapter or cable sags
+under bass peaks — fits the brownouts while playing.
+
 **Drops on the hour, 2026-11-20**: 08:00:14 an 11 s send stall (close
 1006 at 08:00:59, no restart), right after the Dash XS's 08:00 wake. It
 ran ESPHome 2026.10.2, which entered deep sleep still associated, so the
