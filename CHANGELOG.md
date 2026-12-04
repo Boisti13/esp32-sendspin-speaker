@@ -2,24 +2,6 @@
 
 ## Unreleased
 
-### Added
-
-- v0.8.0: **auto off**. After *Auto Off* minutes (default 30, 0 = never,
-  new setting in Home Assistant) without playback the speaker goes into
-  deep sleep; button 1 wakes it. Playback ending, keys, volume changes
-  and a new setting restart the count; an OTA update stops it. While
-  asleep the amplifier enable (GPIO21) and the screen's reset (GPIO12)
-  are held low.
-
-### Fixed
-
-- v0.7.8: task-watchdog restarts in Sendspin's protocol task while it
-  decrypts a backlog of audio (twice on 2026-11-14 with v0.7.7). The
-  sendspin-cpp override now also carries upstream's YieldPacer
-  (Sendspin/sendspin-cpp#265, backported onto 0.9.3 as tag
-  `v0.9.3-yield-pacer.1`): receive and protocol work pause in short,
-  shared windows once busy, so ESPHome's main loop gets the CPU.
-
 ### Under the hood
 
 - `hardware/`: empty KiCad 10 project for a custom battery-powered PCB
@@ -85,6 +67,26 @@
 - Main board shrunk to 70 × 60 mm: Boot/Reset, USB-C and J_LED on the left
   edge, J_USB and J_UI at the bottom. Routing clean-up: dangling vias and
   sub-minimum tracks fixed automatically after Freerouting.
+
+## v0.8.0 — 2026-12-04
+
+### Added
+
+- **Auto off**. After *Auto Off* minutes (default 30, 0 = never,
+  new setting in Home Assistant) without playback the speaker goes into
+  deep sleep; button 1 wakes it. Playback ending, keys, volume changes
+  and a new setting restart the count; an OTA update stops it. While
+  asleep the amplifier enable (GPIO21) and the screen's reset (GPIO12)
+  are held low.
+
+### Fixed
+
+- v0.7.8: task-watchdog restarts in Sendspin's protocol task while it
+  decrypts a backlog of audio (twice on 2026-11-14 with v0.7.7). The
+  sendspin-cpp override now also carries upstream's YieldPacer
+  (Sendspin/sendspin-cpp#265, backported onto 0.9.3 as tag
+  `v0.9.3-yield-pacer.1`): receive and protocol work pause in short,
+  shared windows once busy, so ESPHome's main loop gets the CPU.
 
 ## v0.7.7 — 2026-11-08
 
