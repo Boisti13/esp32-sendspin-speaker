@@ -37,7 +37,7 @@ bash ../claude-setup/scripts/esphome-check.sh speaker.yaml           # + compile
 The ESPHome app builds `/homeassistant/esphome/speaker-test.yaml` (device
 `speaker-1`), with the fonts from `/homeassistant/esphome/fonts/` and
 the boot chime from `/homeassistant/esphome/sounds/boot.wav` (v0.6.0 on): a plain
-copy of `speaker.yaml` (v0.7.7 since 2026-11-08). The shared `secrets.yaml`
+copy of `speaker.yaml` (v0.8.0 since 2026-12-04, not flashed yet). The shared `secrets.yaml`
 there has `speaker_1_key` and `speaker_1_ota_password`. Copy every new version
 whose compile check passed (no need to ask): back up the old file to
 `/config/project-backups/esphome/esp32-sendspin-speaker/` first, copy with
@@ -127,6 +127,12 @@ sharing `hardware/lib/`. Boards, connectors, parts and pin plan in
 - The player's `on_state` also fires on volume changes: start/stop logic
   goes through `was_playing` and the `playback_started` /
   `playback_stopped` scripts, never straight into `on_state`.
+- **Auto off** (v0.8.0 / v0.3.0, owner 2026-12-04): `idle_timer` counts
+  *Auto Off* minutes while not playing, then `power_off` enters deep
+  sleep. Anything new that counts as use (a key, a control) calls
+  `script.execute: idle_timer`; playback start stops it. Asleep, the
+  speaker is unreachable for MA/HA/OTA: set *Auto Off* to 0 before a
+  long OTA session or wake it with its key first.
 - Keys call the device's own player (`media_player.next` etc.), not Home
   Assistant: the speaker must keep working without HA.
 

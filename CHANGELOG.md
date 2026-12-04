@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added
+
+- v0.8.0: **auto off**. After *Auto Off* minutes (default 30, 0 = never,
+  new setting in Home Assistant) without playback the speaker goes into
+  deep sleep; button 1 wakes it. Playback ending, keys, volume changes
+  and a new setting restart the count; an OTA update stops it. While
+  asleep the amplifier enable (GPIO21) and the screen's reset (GPIO12)
+  are held low.
+
 ### Fixed
 
 - v0.7.8: task-watchdog restarts in Sendspin's protocol task while it

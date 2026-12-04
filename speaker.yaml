@@ -8,7 +8,7 @@ esphome:
   friendly_name: Speaker_1
   project:
     name: boisti13.esp32-sendspin-speaker
-    version: "0.7.8"
+    version: "0.8.0"
   on_boot:
     # After the ES8388 is set up: send the DAC to both outputs (speaker
     # and headphone). Set on the device, so it doesn't wait for Home
@@ -18,6 +18,8 @@ esphome:
       - select.set:
           id: dac_output
           option: "BOTH"
+      # Count idle time from power-on (also after waking up)
+      - script.execute: idle_timer
 
 esp32:
   board: esp-wrover-kit
@@ -51,6 +53,10 @@ api:
 ota:
   - platform: esphome
     password: !secret speaker_1_ota_password
+    # Never switch off in the middle of an update
+    on_begin:
+      - script.stop: idle_timer
+      - deep_sleep.prevent: deep_sleep_ctl
 
 wifi:
   ssid: !secret wifi_ssid
@@ -135,6 +141,7 @@ script:
   - id: playback_started
     mode: restart
     then:
+      - script.stop: idle_timer
       - lambda: 'id(playback_starting) = true;'
       - delay: 150ms
       - switch.turn_on: amp_power
@@ -157,6 +164,76 @@ script:
               media_player.is_playing: speaker_1_player
           then:
             - switch.turn_off: amp_power
+      - script.execute: idle_timer
+
+  # Auto off: after *Auto Off* minutes without playback (idle or paused)
+  # the speaker powers down. Restarted by playback ending, any key, a
+  # volume change and a new setting; 0 = never.
+  - id: idle_timer
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: |-
+              return id(auto_off_minutes).state > 0 &&
+                  id(speaker_1_player).state !=
+                      media_player::MediaPlayerState::MEDIA_PLAYER_STATE_PLAYING;
+          then:
+            - delay: !lambda 'return (uint32_t) (id(auto_off_minutes).state * 60000.0f);'
+            - if:
+                condition:
+                  not:
+                    media_player.is_playing: speaker_1_player
+                then:
+                  - script.execute: power_off
+
+  # Power down: deep sleep until button 1 wakes the speaker (a restart,
+  # with the chime). The amplifier enable and the screen's reset are held
+  # low while asleep: amplifier off, screen controller off (its backlight
+  # is wired to 3.3 V and stays lit).
+  - id: power_off
+    mode: single
+    then:
+      - logger.log:
+          level: INFO
+          format: "Idle for %.0f min: powering off"
+          args: ['id(auto_off_minutes).state']
+      - switch.turn_off: amp_power
+      - delay: 200ms
+      - lambda: |-
+          gpio_set_level(GPIO_NUM_21, 0);
+          gpio_hold_en(GPIO_NUM_21);
+          gpio_set_level(GPIO_NUM_12, 0);
+          gpio_hold_en(GPIO_NUM_12);
+          gpio_deep_sleep_hold_en();
+      - deep_sleep.enter: deep_sleep_ctl
+
+# Only entered by power_off. Button 1 (GPIO36, pressed = low) wakes it.
+deep_sleep:
+  id: deep_sleep_ctl
+  wakeup_pin:
+    number: GPIO36
+    inverted: true
+    allow_other_uses: true
+  # Held while it would go to sleep: wait until it is released
+  wakeup_pin_mode: KEEP_AWAKE
+
+number:
+  - platform: template
+    id: auto_off_minutes
+    name: "Auto Off"
+    icon: mdi:power-sleep
+    entity_category: config
+    unit_of_measurement: min
+    mode: box
+    min_value: 0
+    max_value: 240
+    step: 5
+    initial_value: 30
+    optimistic: true
+    restore_value: true
+    on_value:
+      - script.execute: idle_timer
 
 # --- Audio ---
 
@@ -254,6 +331,7 @@ media_player:
         - boot_chime_source
 
     on_volume:
+      - script.execute: idle_timer
       - lambda: |-
           int v = (int) (x * 100.0f + 0.5f);
           if (v != id(last_vol)) {
@@ -342,10 +420,12 @@ binary_sensor:
     pin:
       number: GPIO36
       inverted: true
+      allow_other_uses: true   # also the wake-up pin (deep_sleep)
     name: "Button 1 Play/Pause"
     filters:
       - delayed_off: 10ms
     on_press:
+      - script.execute: idle_timer
       # Playing: pause. Otherwise ask Music Assistant (through Sendspin)
       # to play: it resumes the speaker's queue, also right after boot,
       # when the player itself has nothing loaded.
@@ -370,6 +450,7 @@ binary_sensor:
     filters:
       - delayed_off: 10ms
     on_press:
+      - script.execute: idle_timer
       - media_player.previous: speaker_1_player
 
   - platform: gpio
@@ -383,6 +464,7 @@ binary_sensor:
     filters:
       - delayed_off: 10ms
     on_press:
+      - script.execute: idle_timer
       - media_player.next: speaker_1_player
 
   - platform: gpio
@@ -396,6 +478,7 @@ binary_sensor:
     filters:
       - delayed_off: 10ms
     on_press:
+      - script.execute: idle_timer
       - media_player.volume_down: speaker_1_player
 
   - platform: gpio
@@ -409,6 +492,7 @@ binary_sensor:
     filters:
       - delayed_off: 10ms
     on_press:
+      - script.execute: idle_timer
       - media_player.volume_up: speaker_1_player
 
 # --- Screen ---

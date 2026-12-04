@@ -2,7 +2,7 @@
 
 [![Release](https://img.shields.io/github/v/release/Boisti13/esp32-sendspin-speaker?include_prereleases)](https://github.com/Boisti13/esp32-sendspin-speaker/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.7.8-orange)
+![Version](https://img.shields.io/badge/version-0.8.0-orange)
 ![ESPHome](https://img.shields.io/badge/ESPHome-2026.10.0-black)
 
 A network speaker for Home Assistant and Music Assistant on an ESP32-A1S
@@ -37,6 +37,12 @@ tracks. Built with ESPHome.
 - **Play picks up where you left off**: with nothing playing, even right
   after power-on, button 1 asks Music Assistant to play, and it resumes
   the speaker's queue with the last track.
+- **Auto off**: after 30 minutes without playback (idle or paused) the
+  speaker goes into deep sleep; button 1 wakes it (it restarts, with the
+  chime). *Auto Off* in Home Assistant sets the minutes, 0 = never. While
+  asleep it is gone from Music Assistant and Home Assistant, so it can only
+  be started from button 1. Amplifier and screen controller are held off;
+  the screen's backlight is wired to 3.3 V and stays lit.
 - **Chime when it's online**: a short three-note chime when Wi-Fi first
   connects after power-on (not on later reconnects, and not over music).
   Built into the firmware. *Boot Sound* in Home Assistant turns it off;
@@ -56,7 +62,7 @@ tracks. Built with ESPHome.
 
 | Button | Pin | Does | Entity in Home Assistant |
 |---|---|---|---|
-| 1 | GPIO36 | pause; when not playing, play (resumes Music Assistant's queue) | *Button 1 Play/Pause* |
+| 1 | GPIO36 | pause; when not playing, play (resumes Music Assistant's queue); wakes the speaker after auto off | *Button 1 Play/Pause* |
 | 2 | — | its pin (GPIO13) is the screen's MOSI | — |
 | 3 | GPIO19 | previous track | *Button 3 Previous Track* |
 | 4 | GPIO23 | next track | *Button 4 Next Track* |
