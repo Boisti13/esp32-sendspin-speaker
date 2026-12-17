@@ -138,7 +138,15 @@ sharing `hardware/lib/`. Boards, connectors, parts and pin plan in
 
 ## sendspin-cpp fork
 
-`speaker.yaml` overrides ESPHome's sendspin-cpp with the fork
+**Dropped in v0.8.1** (2026-12-17, owner): ESPHome 2026.12.0 (in HA's app)
+pins sendspin-cpp 0.10.0, which has #265's YieldPacer. 0.10.0 does **not**
+have our sync-task busy yield (only in the fork; #224 closed unmerged), so
+if the task watchdog comes back in `SsSync` (e.g. `send_pending_silence`
+after a reconnect), read the crash record and consider a fork tag with the
+busy yield on 0.10.0 (fork branch `fix/sync-task-busy-yield` has it on
+0.9.x). History below.
+
+Until v0.8.0 `speaker.yaml` overrode ESPHome's sendspin-cpp with the fork
 `Boisti13/sendspin-cpp` (`esp32: framework: components:`, tag
 `v0.9.3-yield-pacer.1`, branch `esphome-2026.10/yield-pacer`, since v0.7.8;
 before `v0.9.3-busy-yield.1` on `esphome-2026.10/busy-yield`): 0.9.3 plus

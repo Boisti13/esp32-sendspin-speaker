@@ -2,8 +2,8 @@
 
 [![Release](https://img.shields.io/github/v/release/Boisti13/esp32-sendspin-speaker?include_prereleases)](https://github.com/Boisti13/esp32-sendspin-speaker/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.8.0-orange)
-![ESPHome](https://img.shields.io/badge/ESPHome-2026.10.0-black)
+![Version](https://img.shields.io/badge/version-0.8.1-orange)
+![ESPHome](https://img.shields.io/badge/ESPHome-2026.12.0-black)
 
 A network speaker for Home Assistant and Music Assistant on an ESP32-A1S
 audio board. It plays [Sendspin](https://www.sendspin-audio.com/) streams
@@ -122,8 +122,9 @@ hardware/              KiCad 10 projects for the custom PCBs: main, front panel,
 
 - Check a change: `esphome config speaker.yaml`, then
   `esphome compile speaker.yaml`.
-- ESPHome **2026.10.0** (`requirements.txt`), the version of Home
-  Assistant's ESPHome app. Sendspin, `speaker_source` and `media_source`
+- ESPHome **2026.12.0** (`requirements.txt`), the version of Home
+  Assistant's ESPHome app; it brings sendspin-cpp 0.10.0 with the
+  watchdog fix (#265). Sendspin, `speaker_source` and `media_source`
   are built in since then; older versions don't have them.
 - The screen has `update_interval: never`: every change that shows on it
   calls `component.update: tft_display`.

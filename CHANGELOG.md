@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fixed
+
+- v0.8.1: builds against ESPHome's own sendspin-cpp again (0.10.0 since
+  ESPHome 2026.12.0, with upstream's YieldPacer #265) instead of the fork
+  tag `v0.9.3-yield-pacer.1`. Needs ESPHome 2026.12.0 or later.
+
 ### Under the hood
 
 - `hardware/`: empty KiCad 10 project for a custom battery-powered PCB
